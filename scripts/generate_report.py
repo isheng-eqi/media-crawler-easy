@@ -3,12 +3,13 @@
 MediaCrawler 统一报告生成器 v6 (全平台通用)
 - 自动检测 data/ 下所有平台的 CSV 数据
 - 统一 UI 风格，无论哪个平台产出都一样
-- 字段自动识别：title/url/content/nickname/avatar/likes 等
+- 字段自动识别：title/url/content/nickname/likes 等（缺失的可选字段自动隐藏）
 - 每条评论关联其所属内容条目（视频/笔记/帖子）
 - 评论图片直显 + 点击放大
-- 创作者档案卡片
+- 创作者档案卡片（仅在存在创作者数据时展示；最终上游版不再产出）
 - 内容封面 + 多维统计栏
-- IP属地 / 个性签名 / 子回复数
+- IP属地 / 个性签名 / 子回复数（仅在数据中存在时展示）
+- 兼容最终上游版的脱敏昵称与匿名 creator_hash；不要求头像、IP 等已被移除的字段
 """
 import csv, os, sys, glob, datetime, shutil, json, html as html_mod, base64, re, subprocess
 

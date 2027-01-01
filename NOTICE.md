@@ -11,7 +11,7 @@
 ## 二、随仓库分发的第三方代码 — 非商用学习许可
 
 范围：`MediaCrawler/` 目录，为 [NanmiCoder/MediaCrawler](https://github.com/NanmiCoder/MediaCrawler)
-的完整副本，用于免去使用者手动配置环境的步骤。
+删库前最后一个源码提交 `6b1f1693af27026be53044c6f091859c158e7c7b`（2026-11-26 北京时间）的最终快照，用于免去使用者手动配置环境的步骤。上游此后已停更并归档。
 
 该目录沿用上游协议 **NON-COMMERCIAL LEARNING LICENSE 1.1**，原协议文件保留在
 `MediaCrawler/LICENSE`，未作修改。要点：

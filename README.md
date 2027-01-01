@@ -4,9 +4,11 @@
 
 > Collect comments from seven Chinese social platforms (Bilibili / Xiaohongshu / Douyin / Kuaishou / Weibo / Tieba / Zhihu) inside your coding agent, without writing code.
 
+> **内置上游版本**：`MediaCrawler/` 已更新至上游删库前最后一个源码提交 [`6b1f169`](https://github.com/NanmiCoder/MediaCrawler/commit/6b1f1693af27026be53044c6f091859c158e7c7b)（2026-11-26 北京时间）。上游已停更归档，本仓库内置该最终快照。最终版只保存**脱敏昵称**和**匿名作者哈希**，不再保存头像、原始用户 ID、性别、主页链接或 IP 属地，也不再持久化创作者档案；下文历史截图仅展示报告样式，实际字段以最终版输出为准。
+
 [![License](https://img.shields.io/github/license/isheng-eqi/media-crawler-easy)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/isheng-eqi/media-crawler-easy?style=social)](https://github.com/isheng-eqi/media-crawler-easy/stargazers)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 
 ## 为什么存在
 
@@ -98,14 +100,18 @@ A. 关键词搜索   B. 指定链接   C. 创作者主页
 
 ## 你会拿到什么
 
-**CSV 数据**，在 `MediaCrawler/data/<平台>/csv/` 下，分内容表与评论表。字段包括标题、链接、播放量、点赞数、作者信息、评论内容、评论点赞数、发布时间、用户昵称、IP 属地等，可直接用 Excel / WPS 打开，也可以丢进 Python 或 R 继续分析。同一份数据另有 JSONL 格式备份。
+**CSV 数据**，在 `MediaCrawler/data/<平台>/csv/` 下，分内容表与评论表。字段包括标题、链接、播放量、点赞数、内容正文、评论内容、评论点赞数、发布时间、脱敏昵称和匿名 `creator_hash` 等，可直接用 Excel / WPS 打开，也可以丢进 Python 或 R 继续分析。默认先写 JSONL，报告生成器会把它转成 CSV。最终上游版不再保存头像、原始用户 ID、性别、主页链接或 IP 属地，也不再落库创作者档案。
+
+**可选媒体下载**（最终上游版新增，默认关闭）：开启 `ENABLE_GET_MEDIA = True` 或命令行 `--get_media true` 后，可下载小红书、抖音、快手、B站、微博的封面、视频或图文图片，按 `MediaCrawler/data/<平台>/media/<内容ID>/` 存放；B站高画质 DASH 合流需要系统安装 ffmpeg。`DOWNLOAD_LIVE_PHOTO` 控制小红书、抖音实况照片的随附视频，默认开启。
 
 **交互式 HTML 报告**，同时放在桌面和项目内。报告扫描 `data/` 下所有平台、所有采集类型、所有日期的数据，按「平台 / 类型 / 日期」分 Tab 持续累积，包含：
 
-- 内容封面、多维统计栏、创作者档案卡片
+- 内容封面、多维统计栏
 - 评论图片直显，点击放大
 - 全部评论表格，支持搜索、排序、分页（每页 20 / 50 / 100 条）
 - 评论关键词热度柱状图与数据分布
+
+报告只展示数据里实际存在的字段：最终上游版评论显示脱敏昵称，没有头像、IP 属地、个性签名或创作者档案时，对应卡片和列会自动隐藏。
 
 报告长这样：
 
@@ -159,7 +165,7 @@ A. 关键词搜索   B. 指定链接   C. 创作者主页
 | 项目 | 要求 |
 | --- | --- |
 | 操作系统 | Windows 10+ / macOS 11+ / Ubuntu 20.04+ |
-| Python | ≥ 3.10，安装时勾选 Add to PATH |
+| Python | ≥ 3.11（与合并后的上游 `pyproject.toml` 一致），安装时勾选 Add to PATH |
 | Node.js | ≥ 16，仅用于报告脚本校验，缺失不影响采集 |
 | 浏览器 | Chrome 或 Edge 最新稳定版 |
 | 磁盘 | ≥ 2GB 可用 |
@@ -182,7 +188,7 @@ Windows 上如果安装 `opencv-python` 报 `Microsoft Visual C++ 14.0 is requir
 
 ## 来源
 
-本项目构建在 [NanmiCoder/MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 之上。`MediaCrawler/` 目录保留了上游的完整代码与协议，这样使用者不需要自己处理环境配置。上游解决的问题是这个项目存在的前提，本项目只重做了它外面那一圈交互。
+本项目构建在 [NanmiCoder/MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 之上。`MediaCrawler/` 目录保留了上游删库前最后一个源码提交（`6b1f169`，2026-11-26 北京时间，含 859 个历史提交）的代码与协议，这样使用者不需要自己处理环境配置。上游此后已停更并归档；本项目只重做了它外面那一圈交互。
 
 `SKILL.md` 采用通用的 Agent Skills 形态（说明文件 + 参考文件 + 脚本），目前只在 Claude Code 上验证过；其他遵循同一约定的编程助手理论上可以复用同一份文件，但安装路径与触发机制各不相同。技能内部不写死安装路径：脚本按自身位置解析数据目录，`SKILL.md` 里的目录以「本文件所在目录」表述，因此插件安装和 clone 安装都能正常工作。
 

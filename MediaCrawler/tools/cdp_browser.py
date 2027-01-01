@@ -26,6 +26,7 @@ import signal
 import atexit
 from typing import Optional, Dict, Any
 from playwright.async_api import Browser, BrowserContext, Playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 import config
 from tools.browser_launcher import BrowserLauncher
@@ -341,17 +342,50 @@ class CDPBrowserManager:
         """
         try:
             if config.CDP_CONNECT_EXISTING:
-                # For existing browser (e.g. chrome://inspect/#remote-debugging),
-                # Chrome exposes a WebSocket at /devtools/browser and may show a confirmation
-                # dialog to the user. Use ws:// with a longer timeout to wait for user confirmation.
+                # Existing browser remote debugging in Chrome 136+ does not expose
+                # /json/version. Connect directly and wait for user confirmation.
                 ws_url = f"ws://localhost:{self.debug_port}/devtools/browser"
                 utils.logger.info(f"[CDPBrowserManager] Connecting to existing browser via CDP: {ws_url}")
                 utils.logger.info(
                     "[CDPBrowserManager] Please check your browser for a confirmation dialog and accept it"
                 )
-                self.browser = await playwright.chromium.connect_over_cdp(
-                    ws_url, timeout=config.BROWSER_LAUNCH_TIMEOUT * 1000
-                )
+                try:
+                    self.browser = await playwright.chromium.connect_over_cdp(
+                        ws_url, timeout=config.BROWSER_LAUNCH_TIMEOUT * 1000
+                    )
+                except Exception as direct_error:
+                    utils.logger.warning(
+                        "[CDPBrowserManager] Direct existing-browser CDP connection failed: "
+                        f"{direct_error}. Trying /json/version discovery..."
+                    )
+                    try:
+                        ws_url = await self._get_browser_websocket_url(self.debug_port)
+                    except Exception as discovery_error:
+                        if isinstance(direct_error, PlaywrightTimeoutError):
+                            hint = (
+                                f"Could not attach to the browser on port {self.debug_port} within "
+                                f"{config.BROWSER_LAUNCH_TIMEOUT}s. Either the remote debugging dialog was "
+                                "not accepted, or a tab or window is not responding (a sleeping tab, or "
+                                "another profile left open for a long time). Accept the dialog, close or "
+                                "reload those tabs or profiles, then run again."
+                            )
+                        else:
+                            # Failed fast without timing out: the port is reachable but did not
+                            # accept a browser CDP connection, so a sleeping tab is not the cause.
+                            hint = (
+                                f"Port {self.debug_port} is reachable but refused the browser CDP "
+                                "connection. Check that CDP_DEBUG_PORT is the browser's remote debugging "
+                                "port and that the remote debugging dialog was not denied, then run again."
+                            )
+                        raise RuntimeError(
+                            f"{hint} (direct: {direct_error}; /json/version: {discovery_error})"
+                        ) from direct_error
+                    utils.logger.info(
+                        f"[CDPBrowserManager] Connecting to existing browser via discovered CDP: {ws_url}"
+                    )
+                    self.browser = await playwright.chromium.connect_over_cdp(
+                        ws_url, timeout=config.BROWSER_LAUNCH_TIMEOUT * 1000
+                    )
             else:
                 # For launched browser, get WebSocket URL first
                 ws_url = await self._get_browser_websocket_url(self.debug_port)

@@ -73,17 +73,17 @@ print(f"\n  Project: {PROJECT_DIR}")
 print(f"  Python:  {sys.version.split()[0]}")
 print()
 
-# 1. Python 版本
+# 1. Python 版本（最终上游 pyproject.toml 要求 >= 3.11）
 check_step("检查 Python 版本")
 py_ver = sys.version_info
 if py_ver >= (3, 13):
     step_ok()
     results["py313"] = True
-elif py_ver >= (3, 10):
+elif py_ver >= (3, 11):
     step_ok()
     results["py313"] = False
 else:
-    step_fail(f"Python {sys.version} 太旧，需要 >= 3.10")
+    step_fail(f"Python {sys.version} 太旧，需要 >= 3.11")
     sys.exit(1)
 
 # 2. Git

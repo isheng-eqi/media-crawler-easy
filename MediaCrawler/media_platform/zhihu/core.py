@@ -44,7 +44,7 @@ from tools.cdp_browser import CDPBrowserManager
 from var import crawler_type_var, source_keyword_var
 
 from .client import ZhiHuClient
-from .exception import DataFetchError
+from .exception import DataFetchError, ForbiddenError
 from .help import ZhihuExtractor, judge_zhihu_url
 from .login import ZhiHuLogin
 
@@ -194,8 +194,8 @@ class ZhihuCrawler(AbstractCrawler):
                         await zhihu_store.update_zhihu_content(content)
 
                     await self.batch_get_content_comments(content_list)
-                except DataFetchError:
-                    utils.logger.error("[ZhihuCrawler.search] Search content error")
+                except (DataFetchError, ForbiddenError) as e:
+                    utils.logger.error(f"[ZhihuCrawler.search] Search content error: {e}")
                     return
 
     async def batch_get_content_comments(self, content_list: List[ZhihuContent]):
@@ -243,11 +243,16 @@ class ZhihuCrawler(AbstractCrawler):
             await asyncio.sleep(config.CRAWLER_MAX_SLEEP_SEC)
             utils.logger.info(f"[ZhihuCrawler.get_comments] Sleeping for {config.CRAWLER_MAX_SLEEP_SEC} seconds before fetching comments for content {content_item.content_id}")
 
-            await self.zhihu_client.get_note_all_comments(
-                content=content_item,
-                crawl_interval=config.CRAWLER_MAX_SLEEP_SEC,
-                callback=zhihu_store.batch_update_zhihu_note_comments,
-            )
+            try:
+                await self.zhihu_client.get_note_all_comments(
+                    content=content_item,
+                    crawl_interval=config.CRAWLER_MAX_SLEEP_SEC,
+                    callback=zhihu_store.batch_update_zhihu_note_comments,
+                )
+            except (DataFetchError, ForbiddenError) as e:
+                utils.logger.error(
+                    f"[ZhihuCrawler.get_comments] get content {content_item.content_id} comments error: {e}"
+                )
 
     async def get_creators_and_notes(self) -> None:
         """
@@ -276,27 +281,26 @@ class ZhihuCrawler(AbstractCrawler):
             utils.logger.info(
                 f"[ZhihuCrawler.get_creators_and_notes] Creator info: {createor_info}"
             )
-            await zhihu_store.save_creator(creator=createor_info)
 
             # By default, only answer information is extracted, uncomment below if articles and videos are needed
 
             # Get all anwser information of the creator
             all_content_list = await self.zhihu_client.get_all_anwser_by_creator(
-                creator=createor_info,
+                url_token=user_url_token,
                 crawl_interval=config.CRAWLER_MAX_SLEEP_SEC,
                 callback=zhihu_store.batch_update_zhihu_contents,
             )
 
             # Get all articles of the creator's contents
             # all_content_list = await self.zhihu_client.get_all_articles_by_creator(
-            #     creator=createor_info,
+            #     url_token=user_url_token,
             #     crawl_interval=config.CRAWLER_MAX_SLEEP_SEC,
             #     callback=zhihu_store.batch_update_zhihu_contents
             # )
 
             # Get all videos of the creator's contents
             # all_content_list = await self.zhihu_client.get_all_videos_by_creator(
-            #     creator=createor_info,
+            #     url_token=user_url_token,
             #     crawl_interval=config.CRAWLER_MAX_SLEEP_SEC,
             #     callback=zhihu_store.batch_update_zhihu_contents
             # )

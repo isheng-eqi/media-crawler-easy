@@ -34,7 +34,8 @@
 | `CRAWLER_MAX_COMMENTS_COUNT_SINGLENOTES` | int | `30` | 每个视频最多爬多少评论 | 第3轮 |
 | `ENABLE_GET_COMMENTS` | bool | `True` | 是否爬评论 | 固定True |
 | `ENABLE_GET_SUB_COMMENTS` | bool | `False` | 是否爬二级评论(楼中楼) | 第3轮 |
-| `ENABLE_GET_MEIDAS` | bool | `False` | 是否下载图片/视频 | 一般不改 |
+| `ENABLE_GET_MEDIA` | bool | `False` | 是否下载封面/视频/图文图片（可用 `--get_media true` 临时开启） | 一般不改 |
+| `DOWNLOAD_LIVE_PHOTO` | bool | `True` | 是否下载小红书和抖音的实况照片随附视频（仅在 `ENABLE_GET_MEDIA=True` 时生效） | 一般不改 |
 | `ENABLE_GET_WORDCLOUD` | bool | `False` | 是否生成词云 | 第3轮 |
 | `CRAWLER_MAX_SLEEP_SEC` | int | `2` | 请求间隔(秒) | 第3轮 |
 | `MAX_CONCURRENCY_NUM` | int | `1` | 并发数 | 保持不变 |

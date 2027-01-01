@@ -11,12 +11,12 @@ when_to_use: >-
   典型触发："帮我爬XX的评论""把这个视频的评论爬下来""搜索XX关键词的讨论"
   "这个UP主最近视频的评论都爬了""采集一下小红书关于XX的笔记评论"
 version: "2.2"
-dependencies: "python>=3.10, git, chrome-or-edge, node>=16"
+dependencies: "python>=3.11, git, chrome-or-edge, node>=16"
 ---
 
 # MediaCrawler 多平台采集助手
 
-基于 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) (上游 65K+ star)，7 大平台社媒数据采集。
+基于 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) (上游 65K+ star)，7 大平台社媒数据采集。内置上游删库前最终源码快照 `6b1f169`（2026-11-26 北京时间）；最终版仅保存脱敏昵称和匿名作者哈希，不再保存头像、原始用户 ID、主页链接或 IP 属地，也不再落库创作者档案，报告中对应字段自动隐藏。
 
 > 目录约定：下文 `<skill>` 指本 SKILL.md 所在的目录。
 > 插件方式安装时它等于 `${CLAUDE_PLUGIN_ROOT}`；手动 clone 安装时它等于 `~/.claude/skills/media-crawler-easy`。
